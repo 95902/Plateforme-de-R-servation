@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "outDir": "./build",
+    "rootDir": "./",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "removeComments": true,
+    "types": ["node"],
+    "paths": {
+      "#models/*": ["./app/Models/*"],
+      "#controllers/*": ["./app/Controllers/*"],
+      "#services/*": ["./app/Services/*"],
+      "#validators/*": ["./app/Validators/*"],
+      "#middleware/*": ["./app/Middleware/*"],
+      "#events/*": ["./app/Events/*"],
+      "#config/*": ["./config/*"],
+      "#start/*": ["./start/*"]
+    }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "build"]
+}
