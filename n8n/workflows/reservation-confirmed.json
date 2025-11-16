@@ -1,0 +1,121 @@
+{
+  "name": "Reservation Confirmed - Email & Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reservation-confirmed",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "reservation_id",
+              "value": "={{$json.data.reservation_id}}"
+            },
+            {
+              "name": "user_email",
+              "value": "={{$json.data.user.email}}"
+            },
+            {
+              "name": "user_name",
+              "value": "={{$json.data.user.prenom}} {{$json.data.user.nom}}"
+            },
+            {
+              "name": "appartement_name",
+              "value": "={{$json.data.appartement.name}}"
+            },
+            {
+              "name": "checkin_date",
+              "value": "={{$json.data.checkin_date}}"
+            },
+            {
+              "name": "checkout_date",
+              "value": "={{$json.data.checkout_date}}"
+            },
+            {
+              "name": "total_price",
+              "value": "={{$json.data.total_price}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Extract Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "sendEmail",
+        "fromEmail": "noreply@ferme-enfer.com",
+        "toEmail": "={{$node[\"Extract Data\"].json[\"user_email\"]}}",
+        "subject": "Confirmation de votre réservation - Ferme d'Enfer",
+        "emailFormat": "html",
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\n    .container { max-width: 600px; margin: 0 auto; padding: 20px; }\n    .header { background: #22c55e; color: white; padding: 20px; text-align: center; }\n    .content { background: #f9f9f9; padding: 20px; margin-top: 20px; }\n    .detail { margin: 10px 0; }\n    .footer { text-align: center; margin-top: 30px; color: #666; font-size: 12px; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Réservation confirmée !</h1>\n    </div>\n    <div class=\"content\">\n      <p>Bonjour {{$node[\"Extract Data\"].json[\"user_name\"]}},</p>\n      <p>Nous avons le plaisir de confirmer votre réservation.</p>\n      \n      <h3>Détails de votre séjour :</h3>\n      <div class=\"detail\"><strong>Logement :</strong> {{$node[\"Extract Data\"].json[\"appartement_name\"]}}</div>\n      <div class=\"detail\"><strong>Arrivée :</strong> {{$node[\"Extract Data\"].json[\"checkin_date\"]}}</div>\n      <div class=\"detail\"><strong>Départ :</strong> {{$node[\"Extract Data\"].json[\"checkout_date\"]}}</div>\n      <div class=\"detail\"><strong>Montant total :</strong> {{$node[\"Extract Data\"].json[\"total_price\"]}}€</div>\n      \n      <p style=\"margin-top: 20px;\">Vous recevrez un email avec les instructions d'arrivée quelques jours avant votre séjour.</p>\n      <p>Si vous avez des questions, n'hésitez pas à nous contacter.</p>\n      <p>Au plaisir de vous accueillir !</p>\n    </div>\n    <div class=\"footer\">\n      <p>Ferme d'Enfer - contact@ferme-enfer.com</p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "name": "Send Confirmation Email to Client",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "operation": "sendEmail",
+        "fromEmail": "noreply@ferme-enfer.com",
+        "toEmail": "admin@ferme-enfer.com",
+        "subject": "Nouvelle réservation confirmée - #{{$node[\"Extract Data\"].json[\"reservation_id\"]}}",
+        "emailFormat": "html",
+        "html": "<!DOCTYPE html>\n<html>\n<body>\n  <h2>Nouvelle réservation confirmée</h2>\n  <p><strong>Réservation #{{$node[\"Extract Data\"].json[\"reservation_id\"]}}</strong></p>\n  <p><strong>Client :</strong> {{$node[\"Extract Data\"].json[\"user_name\"]}} ({{$node[\"Extract Data\"].json[\"user_email\"]}})</p>\n  <p><strong>Logement :</strong> {{$node[\"Extract Data\"].json[\"appartement_name\"]}}</p>\n  <p><strong>Dates :</strong> du {{$node[\"Extract Data\"].json[\"checkin_date\"]}} au {{$node[\"Extract Data\"].json[\"checkout_date\"]}}</p>\n  <p><strong>Montant :</strong> {{$node[\"Extract Data\"].json[\"total_price\"]}}€</p>\n</body>\n</html>",
+        "options": {}
+      },
+      "name": "Send Notification to Admin",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [650, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"message\": \"Emails sent\" }",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Extract Data", "type": "main", "index": 0 }]]
+    },
+    "Extract Data": {
+      "main": [
+        [
+          { "node": "Send Confirmation Email to Client", "type": "main", "index": 0 },
+          { "node": "Send Notification to Admin", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Send Confirmation Email to Client": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    },
+    "Send Notification to Admin": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "id": "1"
+}

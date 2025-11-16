@@ -1,0 +1,90 @@
+{
+  "name": "Calendar Sync - Hourly",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3333/api/admin/calendar/sync/trigger",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "appartement_id",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Trigger Calendar Sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.error}}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "name": "Check for Errors",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "operation": "sendEmail",
+        "fromEmail": "noreply@ferme-enfer.com",
+        "toEmail": "admin@ferme-enfer.com",
+        "subject": "Erreur synchronisation calendrier",
+        "emailFormat": "text",
+        "text": "Une erreur s'est produite lors de la synchronisation du calendrier :\\n\\n{{$json.error}}",
+        "options": {}
+      },
+      "name": "Send Error Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [850, 200]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Trigger Calendar Sync", "type": "main", "index": 0 }]]
+    },
+    "Trigger Calendar Sync": {
+      "main": [[{ "node": "Check for Errors", "type": "main", "index": 0 }]]
+    },
+    "Check for Errors": {
+      "main": [
+        [{ "node": "Send Error Email", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "id": "2"
+}

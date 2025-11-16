@@ -248,17 +248,45 @@ npm run build
 
 ## 🚢 Déploiement
 
-### Options recommandées
+### Déploiement rapide avec Docker
+
+```bash
+# Déploiement développement
+./scripts/deploy.sh dev
+
+# Déploiement production
+./scripts/deploy.sh prod
+```
+
+### Scripts disponibles
+
+```bash
+# Déployer l'application
+./scripts/deploy.sh [dev|prod]
+
+# Sauvegarder la base de données
+./scripts/backup-db.sh
+
+# Charger des données de test
+./scripts/seed-data.sh
+```
+
+### Options de déploiement recommandées
 
 - **Backend**: Render, Railway, VPS Hostinger
 - **Frontend**: Vercel, Netlify
 - **Database**: Supabase, NeonDB, Railway
 - **n8n**: Docker VPS ou n8n Cloud
 
-### Docker
+### Docker manuel
 
 ```bash
-docker-compose up -d
+# Développement
+cd docker
+docker compose up -d
+
+# Production
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 ## 📚 Documentation Complète
